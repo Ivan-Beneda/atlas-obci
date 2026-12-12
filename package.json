@@ -2,7 +2,8 @@
   "name": "atlas-obci",
   "version": "1.0.0",
   "private": true,
-  "author": "Ivan Beneda",
+  "homepage": "https://ivan-beneda.vezen.chatgpt.site/?p=atlas-obci",
+  "repository": "github:Ivan-Beneda/atlas-obci",
   "description": "Population, age structure and local comparisons for Slovakia with Python, official open data and an interactive municipal map",
   "type": "module",
   "engines": {
