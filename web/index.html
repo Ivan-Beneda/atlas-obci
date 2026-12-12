@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#15386a" />
+    <meta
+      name="description"
+      content="Obce a mestá Slovenska v číslach. Obyvatelia, vekové zloženie a zmeny od roku 2011. Nezávislá vizualizácia otvorených dát ŠÚ SR a GKÚ Bratislava."
+    />
+    <title>Atlas obcí · Slovensko</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <div id="load" role="status">Načítavam Atlas obcí…</div>
+      <header hidden>
+        <button class="brand" data-do="home" aria-label="Atlas obcí">
+          <svg viewBox="0 0 42 39" width="39" height="36" aria-hidden="true">
+            <path fill="#1151a3" d="M1 7 14 2v29L1 36Z" />
+            <path fill="#508ebd" d="m16 2 11 5v29l-11-5Z" />
+            <path fill="#123565" d="M29 7 41 2v29l-12 5Z" />
+            <path fill="none" stroke="#fff" stroke-width="2.3" d="m1 29 11-11 13 3 16-10" />
+            <circle cx="23" cy="19.7" r="6" fill="#e24f32" stroke="#fff" stroke-width="2.5" />
+          </svg>
+          <span>Atlas obcí<small>Slovensko</small></span>
+        </button>
+        <nav id="nav"></nav>
+        <div id="actions"></div>
+      </header>
+      <section class="bar" id="bar" hidden>
+        <form id="lookup" autocomplete="off">
+          <i id="glass"></i>
+          <input
+            id="needle"
+            maxlength="94"
+            role="combobox"
+            aria-controls="found"
+            aria-expanded="false"
+            aria-autocomplete="list"
+            type="search"
+          />
+          <button type="submit" class="icon" id="lookupGo" aria-label="Hľadať"></button>
+          <div id="found" role="listbox" hidden></div>
+        </form>
+        <div class="scope" id="scope"></div>
+        <div class="date" id="date"></div>
+      </section>
+      <div id="printTitle"></div>
+      <section id="explore" hidden>
+        <div class="country">
+          <div id="mapHeading"></div>
+          <div id="mapWindow">
+            <canvas tabindex="0" role="img"></canvas>
+            <div class="mapTip" hidden></div>
+            <div class="zoom"></div>
+            <div class="scale"><i></i><span></span></div>
+          </div>
+          <div id="legend"></div>
+        </div>
+        <article id="profile"></article>
+      </section>
+      <section id="comparison" hidden></section>
+      <section id="directory" hidden></section>
+      <div id="printNote"></div>
+      <footer></footer>
+      <div role="status" id="toast" hidden></div>
+      <dialog id="about" aria-labelledby="aboutTitle"></dialog>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
