@@ -47,7 +47,7 @@ python tools/build.py --check
 
 Pre nainštalovaný Microsoft Edge nastav `CHANNEL=msedge`. Posledný príkaz používa Python 3.11 alebo novší. Pri prvom spustení načíta tri verejné ZIP súbory do ignorovaného adresára `.cache`. Kontroluje ich odtlačky aj presné výstupné bajty.
 
-Deväť dátových a serverových testov kontroluje identifikátory, 1 350 územných súčtov, hraničné hodnoty, diakritiku, CSV a rozhranie API. Štyri testy v prehliadači zahŕňajú angličtinu a slovenčinu, 16 šírok, výber na mape, porovnávanie, tlač, zdieľané odkazy a nedostupný mapový podklad.
+Deväť dátových a serverových testov kontroluje identifikátory, 1 350 územných súčtov, hraničné hodnoty, diakritiku, CSV a rozhranie API. Päť testov v prehliadači zahŕňa slovenčinu a angličtinu, 17 šírok od 288 px, výber na mape, porovnávanie, tlač, zdieľané odkazy a nedostupný mapový podklad. Od 13. 12. 2026 sa klávesnicou overuje aj presun fokusu pri zmene zobrazenia, jazyka a stránkovaní na okrajoch zoznamu.
 
 ![Terchová a podiel obyvateľov vo veku 65 rokov a viac](docs/terchova.webp)
 

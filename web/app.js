@@ -593,7 +593,7 @@ function directoryView(onlyRows = false) {
         t('Filtrovať tabuľku', 'Filter the table') +
         '" value="' +
         esc(query) +
-        '"><span id="matches"></span></div><div id="tableScroll" class="scroll" tabindex="0" role="region" aria-label="' +
+        '"><span id="matches" role="status"></span></div><div id="tableScroll" class="scroll" tabindex="0" role="region" aria-label="' +
         title +
         '"><table id="places"></table></div><div class="pages"></div>'
     );
@@ -966,7 +966,10 @@ function controls() {
     }
     const key = b.dataset.do;
     if (['map', 'compare', 'list'].includes(key)) {
+      const inNav = Boolean(b.closest('#nav'));
       showView(key);
+      // The selected button was replaced along with the navigation.
+      $('#nav [data-do="' + key + '"]')?.focus({ preventScroll: inNav });
       return;
     }
     switch (key) {
@@ -988,6 +991,7 @@ function controls() {
       case 'language':
         state.en = !state.en;
         render();
+        $('#actions [data-do="language"]')?.focus({ preventScroll: true });
         break;
       case 'about':
         about();
@@ -1022,11 +1026,13 @@ function controls() {
         compareAdd(b.dataset.id);
         break;
       case 'prev':
-      case 'next':
+      case 'next': {
         page += key === 'next' ? 1 : -1;
         directoryView(true);
-        $('.pages [data-do="' + key + '"]')?.focus({ preventScroll: true });
+        const same = $('.pages [data-do="' + key + '"]:enabled');
+        (same || $('.pages button:enabled'))?.focus();
         break;
+      }
       case 'sort':
         direction = sort === b.dataset.sort ? -direction : b.dataset.sort === 'name' ? 1 : -1;
         sort = b.dataset.sort;

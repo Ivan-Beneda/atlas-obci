@@ -14,6 +14,9 @@ async function withPage(run) {
   try {
     const p = await b.newPage({ viewport: { width: 1180, height: 975 } }),
       errors = [];
+    if (!remote) await p.route('**/*', (r) =>
+      new URL(r.request().url()).origin === new URL(base).origin ? r.continue() : r.abort()
+    );
     p.setDefaultTimeout(15500);
     p.on('pageerror', (e) => errors.push(e.message));
     const l = (x) => p.locator(x),
@@ -106,6 +109,42 @@ test('four locations, shareable URLs, relative trends, removal and table export'
     await l('#places tbody .jump').first().click();
     assert.ok(await l('#explore').isVisible());
   }));
+test('keyboard navigation keeps focus on the active view and an available page control', () =>
+  withPage(async ({ p, l, go }) => {
+    const focused = (selector) => l(selector).evaluate((b) => b === document.activeElement);
+    const press = async (selector) => {
+      await l(selector).focus();
+      await p.keyboard.press('Enter');
+    };
+    for (const [lang, width] of [['sk', 288], ['en', 1180]]) {
+      await p.setViewportSize({ width, height: 800 });
+      await go('?lang=' + lang);
+      for (const view of ['compare', 'map', 'list']) {
+        const tab = '#nav [data-do=' + view + ']';
+        await press(tab);
+        assert.equal(await focused(tab), true);
+        assert.equal(await l(tab).getAttribute('aria-pressed'), 'true');
+      }
+      await p.keyboard.press('Tab');
+      assert.equal(await p.evaluate(() => Boolean(document.activeElement.closest('#actions'))), true);
+      await l('#area').selectOption('SK_CAP');
+      await press('.pages [data-do=next]');
+      assert.match(await l('#matches').innerText(), /13.*17/);
+      assert.equal(await focused('.pages [data-do=prev]'), true);
+      await p.keyboard.press('Enter');
+      assert.match(await l('#matches').innerText(), /1.*12/);
+      assert.equal(await focused('.pages [data-do=next]'), true);
+      assert.ok(await p.evaluate(() => {
+        const bounds = document.activeElement.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= innerHeight;
+      }));
+      await l('#area').selectOption('SK0');
+      await press('.pages [data-do=next]');
+      assert.equal(await focused('.pages [data-do=next]'), true);
+      await press('#actions [data-do=language]');
+      assert.equal(await focused('#actions [data-do=language]'), true);
+    }
+  }));
 test('responsive maps, comparisons and print in both languages', () =>
   withPage(async ({ p, l, go, action }) => {
     await go(
@@ -116,7 +155,7 @@ test('responsive maps, comparisons and print in both languages', () =>
       for (const view of ['map', 'compare', 'list']) {
         await action(view);
         for (const width of [
-          320, 350, 380, 390, 420, 550, 560, 610, 768, 786, 810, 930, 966, 1010, 1180, 1450,
+          288, 320, 350, 380, 390, 420, 550, 560, 610, 768, 786, 810, 930, 966, 1010, 1180, 1450,
         ]) {
           await p.setViewportSize({ width, height: 900 });
           const result = await p.evaluate(async () => {
