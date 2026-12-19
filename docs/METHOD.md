@@ -51,6 +51,14 @@ The first command reuses existing pinned inputs or downloads the files. The seco
 - Earlier source years are outside the chosen window. During review, year-end entries for Javorina contained negative numbers in 1993 and 1994. Some older age percentages were negative too. They were not changed or interpreted as zero. There were no such anomalies in the selected years.
 - This is a descriptive view. It cannot isolate changes through births, deaths, migration, boundary edits or administrative revisions. Area size on a map is independent of headcount. Values for very small areas can fluctuate sharply.
 
+## Reading the map key · 18 December 2026
+
+A column counts local units in one colour class. Column widths are categorical. Heights share a zero baseline and the largest count for the selected area. Heights cannot be compared across different filters. Unavailable values have their own link. The population view maps headcounts, so the area of a polygon gives no indication of population size. The default map shows relative change. The profile uses the published parent and country figures, which include the selected place. The parent value is the aggregate for the territory, not a simple average of municipal percentages.
+
+Selecting a class opens a table with the selected indicator beside the area name. A shared table URL carries `view=list`, `metric` and `bin` (0 through 6, or −1 for unavailable). The filter precedes display rounding and pagination. The table CSV exports the full matching selection. For 2015–2025 the national change counts run from left to right as 368, 483, 544, 272, 398, 316 and 545, plus one undefined value. These sum to 2,927. Map output for A4 is redrawn at three times the print resolution with the print aspect ratio to avoid stretching a narrow phone canvas.
+
+Review sources consulted on 18 December 2026 include the [Statistical Office's demographic quality report](https://zber.statistics.sk/metaudaje/spravy-o-kvalite?p_p_cacheability=cacheLevelPage&p_p_id=sk_susr_isis_pub_quality_reports_portlet_QualityReportsPortlet_INSTANCE_vrbi&p_p_lifecycle=2&p_p_mode=view&p_p_resource_id=getQualityReportsDetail&p_p_state=normal&qruuid=0f822626-2ac2-4750-8421-0c46b9c36362) and the [ONS guide to choropleth maps](https://service-manual.ons.gov.uk/data-visualisation/chart-types/choropleth-maps). The original snapshot and its source hashes are unchanged.
+
 ## HTTP interface
 
 GET requests are read-only. Responses use JSON by default. Names are returned in Slovak. Use a valid unique area code from the search results.

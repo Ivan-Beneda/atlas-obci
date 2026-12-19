@@ -10,12 +10,13 @@
 
 1. Napíš `terchova`, šípkami vyber obec a stlač Enter. Vyhľadávanie rozumie aj kódu `518042`.
 2. Ukazovateľ zmeníš kliknutím na názov **Zmena počtu obyvateľov**. Vyskúšaj vekové podiely a zmenu obdobia.
-3. **Porovnať** zobrazí aj okres a Slovensko. Vo vyhľadávaní pridaj štvrté územie. Každá čiara vychádza z počtu v prvom roku.
-4. Klikni na ikonu odkazu. Výber sa dá otvoriť aj na inom zariadení. **Tlačiť** vytvorí podklad na A4, **CSV** poskytne čísla. V tabuľke CSV obsahuje všetky filtrované riadky aj pri stránkovaní.
+3. Pod mapou vyber stĺpec **+10 % a viac**. Pre obdobie 2015 – 2025 sa zobrazí 545 území. Počet obyvateľov sa na začiatku obdobia rovnal nule v jednom území. Nájdeš ho v samostatnej voľbe **Bez údaja**.
+4. **Porovnať** zobrazí aj okres a Slovensko. Vo vyhľadávaní pridaj štvrté územie. Každá čiara vychádza z počtu v prvom roku.
+5. Klikni na ikonu odkazu. Výber sa dá otvoriť aj na inom zariadení. **Tlačiť** vytvorí podklad na A4, **CSV** poskytne čísla. V tabuľke CSV obsahuje všetky filtrované riadky aj pri stránkovaní.
 
 Mapa podporuje posun po priblížení. Na klávesnici použi **/** na vyhľadávanie, **+**, **−** a šípky pri zameranej mape, **Home** na návrat a šípky nad grafom na čítanie rokov. Obec sa dá nájsť a porovnať aj vtedy, keď sa mapový súbor nenačíta.
 
-![Porovnanie Nitry s okresom a celým Slovenskom](docs/compare.webp)
+![Vývoj počtu obyvateľov Nitry, okresu Nitra, Nitrianskeho kraja a Slovenska v rokoch 2015 – 2025](docs/compare.webp)
 
 ## Ako čítať údaje
 
@@ -47,7 +48,7 @@ python tools/build.py --check
 
 Pre nainštalovaný Microsoft Edge nastav `CHANNEL=msedge`. Posledný príkaz používa Python 3.11 alebo novší. Pri prvom spustení načíta tri verejné ZIP súbory do ignorovaného adresára `.cache`. Kontroluje ich odtlačky aj presné výstupné bajty.
 
-Deväť dátových a serverových testov kontroluje identifikátory, 1 350 územných súčtov, hraničné hodnoty, diakritiku, CSV a rozhranie API. Päť testov v prehliadači zahŕňa slovenčinu a angličtinu, 17 šírok od 288 px, výber na mape, porovnávanie, tlač, zdieľané odkazy a nedostupný mapový podklad. Od 13. 12. 2026 sa klávesnicou overuje aj presun fokusu pri zmene zobrazenia, jazyka a stránkovaní na okrajoch zoznamu.
+Desať dátových a serverových testov kontroluje identifikátory, 1 350 územných súčtov, hraničné hodnoty, diakritiku, CSV a rozhranie API. Šesť testov v prehliadači zahŕňa slovenčinu a angličtinu, 17 šírok od 288 px, výber na mape, porovnávanie, tlač, zdieľané odkazy a nedostupný mapový podklad. Od 13. 12. 2026 sa klávesnicou overuje aj presun fokusu pri zmene zobrazenia, jazyka a stránkovaní na okrajoch zoznamu. Od 18. 12. 2026 sa overuje aj presnosť intervalov pre všetkých päť ukazovateľov, návrat zo zdieľaného odkazu a počet riadkov v exporte.
 
 ![Terchová a podiel obyvateľov vo veku 65 rokov a viac](docs/terchova.webp)
 

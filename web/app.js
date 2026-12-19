@@ -115,6 +115,7 @@ function address() {
   s.set('lang', state.en ? 'en' : 'sk');
   if (state.view === 'list') {
     if (query) s.set('filter', query);
+    if (state.bin != null) s.set('bin', state.bin);
     s.set('sort', sort);
     s.set('dir', direction);
     s.set('page', page + 1);
@@ -192,10 +193,10 @@ function top() {
   $('nav').setAttribute('aria-label', t('Zobrazenie údajov', 'Data view'));
   input.placeholder =
     state.view === 'compare'
-      ? t('Pridať obec, mesto alebo okres', 'Add a town or district')
-      : t('Obec, mesto, okres alebo kód', 'Town, district or code');
+      ? t('Pridať územie', 'Add an area')
+      : t('Obec, okres alebo kód', 'Town, district or code');
   const opts = [
-    ['SK0', t('Celé Slovensko', 'All of Slovakia')],
+    ['SK0', t('Slovensko', 'Slovakia')],
     ...[capital, east].map((k) => [k, get(k).name]),
     ...index.regions.map((r) => [r.id, r.name]),
     ...index.districts.map((r) => [r.id, r.name]),
@@ -253,7 +254,7 @@ function profile() {
   const head =
     '<div class="eyebrow">' +
     esc(description(a)) +
-    '</div><div class="place"><h1>' +
+    '</div><div class="place"><h1 tabindex="-1">' +
     escapeArea(a) +
     '</h1>' +
     btn('focus', t('Ukázať na mape', 'Focus map'), 'focus', 'icon', 'id="locate"') +
@@ -279,9 +280,9 @@ function profile() {
     trend([{ a, color: '#185aa8' }], years(), num) +
     '<output hidden></output></div>';
   const group =
-    '<div class="age"><div class="row"><h3>' +
+    '<div class="age"><div class="row"><h2>' +
     t('Vekové skupiny', 'Age groups') +
-    '</h3><span>' +
+    '</h2><span>' +
     state.to +
     '</span></div>' +
     age +
@@ -296,6 +297,7 @@ function profile() {
       val +
       chart +
       group +
+      contextRows(a) +
       '<div class="profileLinks">' +
       btn('compare', t('Porovnať', 'Compare'), 'compare', 'primary') +
       btn('csv', 'CSV', 'download', 'flat') +
@@ -351,6 +353,60 @@ function chartEvents(box, ids) {
     }
   };
 }
+// Every interval uses the same unrounded values as the map and table.
+function bucketLabel(metric, bin) {
+  if (bin === -1) return t('Bez údaja', 'Unavailable');
+  const { cuts, unit } = metrics[metric];
+  const mark = (v) => metric === 'change' ? delta(v) : num(v);
+  const suffix = metric === 'median' ? t(' r.', ' yr') : unit ? ' ' + unit : '';
+  if (bin === 0) return '< ' + mark(cuts[0]) + suffix;
+  if (bin === cuts.length) return '≥ ' + mark(cuts.at(-1)) + suffix;
+  return mark(cuts[bin - 1]) + t(' až < ', ' to < ') + mark(cuts[bin]) + suffix;
+}
+
+function populationKey(metric, values) {
+  const { palette, cuts } = metrics[metric];
+  const counts = palette.map(() => 0);
+  let missing = 0;
+  for (const [, v] of values) {
+    const bin = mapBucket(metric, v[metric]);
+    if (bin < 0) missing++;
+    else counts[bin]++;
+  }
+  const max = Math.max(...counts, 1);
+  const button = (n, bin, content, attr = '') => {
+    const total = bin < 0 ? bucketLabel(metric, bin) + ' · ' + num(n) :
+      num(n) + ' · ' + t('Počet území', 'Number of areas') + ' · ' + bucketLabel(metric, bin);
+    const name = total + ' · ' + t('Otvoriť tabuľku', 'Open table');
+    return '<button type="button" data-do="bin" data-bin="' + bin + '" aria-label="' +
+      esc(name) + '" title="' + esc(name) + '"' + (n ? '' : ' disabled') + attr +
+      '>' + content + '</button>';
+  };
+  const scale = counts.map((n, i) => button(n, i,
+    '<b>' + num(n) + '</b><i style="height:' + (n * 28 / max).toFixed(1) + 'px"></i>' +
+    '<em></em>',
+    ' style="--key:' + palette[i] + '"' + (i < cuts.length ? ' data-cut="' +
+      (metric === 'change' ? delta(cuts[i]) : num(cuts[i])) + '"' : ''))).join('');
+  const unknown = missing ? button(missing, -1,
+    '<i></i>' + bucketLabel(metric, -1) + ' · ' + num(missing), ' class="noData"') : '';
+  return { scale, unknown };
+}
+
+function contextRows(a) {
+  const refs = [a.parent, a.parent && a.parent !== 'SK0' ? 'SK0' : null].filter(Boolean);
+  if (!refs.length) return '';
+  const metric = state.metric;
+  return '<div class="benchmark"><h2>' + label(metric) + ' · ' +
+    (metric === 'change' ? state.from + '–' : '') + state.to + '</h2>' +
+    [a.id, ...refs].map((k, i) => {
+      const area = get(k);
+      const name = k === 'SK0' ? kind('country') : area.name;
+      const value = info.get(k)[metric];
+      return '<div>' + (i ? link(k, name) : '<span>' + esc(name) + '</span>') +
+        '<strong>' + pretty(value, metric) + '</strong></div>';
+    }).join('') + '</div>';
+}
+
 function mapView() {
   if (!geo)
     put(
@@ -388,32 +444,7 @@ function mapView() {
       epoch +
       '</span></div>'
   );
-  const cuts = m.cuts,
-    explain = (n) => (metric === 'change' ? delta(n) : num(n));
-  const scale = m.palette
-    .map((color, i) => {
-      const count = values.filter(([, v]) => mapBucket(metric, v[metric]) === i).length;
-      const title =
-        i === 0
-          ? '&lt; ' + explain(cuts[0])
-          : i === cuts.length
-            ? '≥ ' + explain(cuts.at(-1))
-            : explain(cuts[i - 1]) + ' ' + t('až do', 'to under') + ' ' + explain(cuts[i]);
-      return (
-        '<div title="' +
-        title +
-        ' ' +
-        unit +
-        ' · ' +
-        num(count) +
-        '"><i style="background:' +
-        color +
-        '"></i>' +
-        (i < cuts.length ? '<span>' + explain(cuts[i]) + '</span>' : '') +
-        '</div>'
-      );
-    })
-    .join('');
+  const { scale, unknown } = populationKey(metric, values);
   const words = {
     change: [t('Úbytok', 'Decline'), t('Prírastok', 'Growth')],
     count: [t('Menej', 'Fewer'), t('Viac', 'More')],
@@ -421,25 +452,16 @@ function mapView() {
     senior: [t('Nižší podiel', 'Smaller share'), t('Vyšší podiel', 'Higher share')],
     median: [t('Mladší', 'Younger'), t('Starší', 'Older')],
   }[metric];
-  const unreported = values.filter(([, v]) => v[metric] === null).length;
   put(
     'legend',
-    '<div class="gradient">' +
-      scale +
-      '</div><div class="legendCap"><span>' +
-      words[0] +
-      '</span><span>' +
-      (unit || t('počet', 'people')) +
-      '</span><span>' +
-      words[1] +
-      '</span></div>' +
+    '<div class="legendCap"><span>' + words[0] + '</span><strong>' +
+      t('Počet území', 'Number of areas') + '</strong><span>' + words[1] +
+      '</span></div><div class="gradient" role="group" aria-label="' +
+      esc(label(metric)) + '">' + scale + '</div>' +
+      '<div class="limits">' + (unit || t('počet obyvateľov', 'residents')) + '</div>' +
       '<div class="mapFoot"><span>' +
-      t('Kliknutím na obec zobrazíš jej profil.', 'Select a place to see its profile.') +
-      '</span>' +
-      (unreported
-        ? '<span><i></i> ' + t('Bez údaja', 'Unavailable') + ' · ' + unreported + '</span>'
-        : '') +
-      '</div>'
+      t('Výberom stĺpca otvoríš obce v tabuľke.', 'Select a column to list its areas.') +
+      '</span>' + unknown + '</div>'
   );
   $('canvas').setAttribute(
     'aria-label',
@@ -587,7 +609,12 @@ function directoryView(onlyRows = false) {
         title +
         '</h1><div>' +
         actions() +
-        '</div></div><div class="filterList"><input aria-label="' +
+        '</div></div>' +
+        (state.bin == null ? '' :
+          '<div class="restriction"><strong>' + label(state.metric) + ' · ' +
+          esc(bucketLabel(state.metric, state.bin)) + '</strong>' +
+          btn('unbin', t('Zrušiť interval', 'Clear interval'), 'x', 'flat') + '</div>') +
+        '<div class="filterList"><input aria-label="' +
         t('Filtrovať riadky', 'Filter rows') +
         '" type="search" id="filter" maxlength="94" placeholder="' +
         t('Filtrovať tabuľku', 'Filter the table') +
@@ -616,6 +643,11 @@ function directoryView(onlyRows = false) {
     ['senior', '65+'],
     ['median', label('median')],
   ];
+  // Keep the selected quantity next to the sticky name on narrow screens.
+  if (state.bin != null) {
+    const chosen = text.findIndex(([key]) => key === state.metric);
+    if (chosen > 1) text.splice(1, 0, ...text.splice(chosen, 1));
+  }
   const head = text
     .map(
       ([m, l]) =>
@@ -645,19 +677,15 @@ function directoryView(onlyRows = false) {
             link(a.id) +
             '<small>' +
             esc(get(a.parent).name) +
-            '</small></th><td>' +
-            num(v.count) +
-            '</td><td>' +
-            delta(v.diff) +
-            '</td><td>' +
-            growth(v.change) +
-            '</td><td>' +
-            share(v.child) +
-            '</td><td>' +
-            share(v.senior) +
-            '</td><td>' +
-            num(v.median, 1) +
-            '</td></tr>'
+            '</small></th>' +
+            text.slice(1).map(([m]) => {
+              const display = m === 'change' ? growth(v.change)
+                : m === 'diff' ? delta(v.diff)
+                : m === 'median' ? num(v.median, 1)
+                : pretty(v[m], m);
+              return '<td>' + display + '</td>';
+            }).join('') +
+            '</tr>'
         )
         .join('') +
       (n ? '' : '<tr><td colspan="7">' + t('Bez výsledkov.', 'No results.') + '</td></tr>') +
@@ -734,6 +762,10 @@ function showView(v) {
     else if (state.view === 'map' && !state.compare.includes(state.id)) {
       state.compare = [state.id, ...state.compare].slice(0, 4);
     }
+  }
+  if (v !== 'list' && state.bin != null) {
+    state.bin = null;
+    page = 0;
   }
   state.view = v;
   render();
@@ -961,7 +993,9 @@ function controls() {
       return;
     }
     if (b.dataset.go) {
+      const context = b.closest('.benchmark');
       choose(b.dataset.go);
+      if (context) $('#profile h1')?.focus();
       return;
     }
     const key = b.dataset.do;
@@ -973,6 +1007,21 @@ function controls() {
       return;
     }
     switch (key) {
+      case 'bin':
+        state.bin = Number(b.dataset.bin);
+        page = 0;
+        query = '';
+        sort = state.metric;
+        direction = -1;
+        showView('list');
+        $('#directory [data-do=unbin]').focus();
+        break;
+      case 'unbin':
+        state.bin = null;
+        page = 0;
+        render();
+        id('filter').focus();
+        break;
       case 'home':
         state = readOptions(index, '?lang=' + (state.en ? 'en' : 'sk'));
         input.value = query = '';
@@ -1060,10 +1109,11 @@ function controls() {
   new ResizeObserver(report).observe(main);
   let previous = innerWidth;
   addEventListener('beforeprint', () => {
-    geo?.draw();
+    if (state.view === 'map') geo?.print(true);
     const link = $('#printNote a');
     if (link) link.href = address();
   });
+  addEventListener('afterprint', () => geo?.print(false));
   addEventListener('resize', () => {
     if (innerWidth !== previous && state.view === 'compare') compareView();
     previous = innerWidth;

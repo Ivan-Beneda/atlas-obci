@@ -197,3 +197,36 @@ test('missing map still permits search and a CSV download', () =>
     assert.equal(await l('#profile h1').innerText(), 'Terchová');
     assert.ok((await csv()).includes('SK031B518042'));
   }));
+
+test('legend links preserve the exact class through CSV, reload, language and keyboard navigation', () =>
+  withPage(async ({ p, l, go, action, csv }) => {
+    for (const [lang, width] of [['sk', 1366], ['en', 320]]) {
+      await p.setViewportSize({ width, height: 900 });
+      await go('?lang=' + lang);
+      assert.match(await l('.benchmark').innerText(), /Nitra/);
+      assert.equal(await l('.benchmark strong').count(), 3);
+      await l('[data-bin="6"]').press('Enter');
+      assert.equal(await p.evaluate(() => document.activeElement?.dataset.do), 'unbin');
+      assert.match(await l('#matches').innerText(), /545/);
+      assert.equal((await csv()).trim().split('\n').length, 546);
+      await p.reload();
+      await l('#matches').waitFor();
+      assert.match(await l('#matches').innerText(), /545/);
+      await action('language');
+      await l('#filter').fill('Nitra');
+      await action('unbin');
+      assert.equal(await l('#filter').inputValue(), 'Nitra');
+      assert.equal(await p.evaluate(() => document.activeElement?.id), 'filter');
+      await action('map');
+      await l('.noData').click();
+      assert.match(await l('#places tbody').innerText(), /Valaškovce/);
+      assert.equal((await csv()).trim().split('\n').length, 2);
+      await action('map');
+      await l('#metric').selectOption('child');
+      await l('#area').selectOption('SK_CAP');
+      const n = await l('.gradient b').evaluateAll(nodes =>
+        nodes.reduce((sum, node) => sum + Number(node.textContent), 0));
+      assert.equal(n, 17);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+  }));

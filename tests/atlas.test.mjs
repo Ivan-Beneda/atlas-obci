@@ -139,3 +139,24 @@ test('standalone server exposes the map and its own read-only API', async () => 
     s.close();
   }
 });
+
+test('class filters partition the same local units as the map, including unavailable data', () => {
+  for (const [metric, scale] of Object.entries(metrics)) {
+    const ids = new Set();
+    for (let bin = -1; bin < scale.palette.length; bin++) {
+      const opts = readOptions(i, '?view=list&metric=' + metric + '&bin=' + bin);
+      assert.equal(opts.bin, bin);
+      for (const { a, v } of listRows(i, opts)) {
+        assert.equal(mapBucket(metric, v[metric]), bin);
+        assert.equal(ids.has(a.id), false);
+        ids.add(a.id);
+      }
+    }
+    assert.equal(ids.size, i.locals.length);
+  }
+  for (const bad of ['7', 'null', '0.1', '', '-2', '00']) {
+    assert.equal(readOptions(i, '?view=list&metric=child&bin=' + bad).bin, null);
+  }
+  assert.equal(readOptions(i, '?view=map&metric=count&bin=1').bin, null);
+  assert.equal(readOptions(i, '?view=list&metric=unknown&bin=1').bin, null);
+});

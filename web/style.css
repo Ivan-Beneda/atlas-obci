@@ -129,6 +129,7 @@ h2 {
   letter-spacing: -0.047em;
   line-height: 1.18;
 }
+#profile h2,
 h3 {
   font-size: 15px;
   letter-spacing: -0.013em;
@@ -572,52 +573,89 @@ input::placeholder {
 }
 #legend {
   margin-top: auto;
-  padding: 17px clamp(18px, 2.7cqw, 46px) 18px;
+  padding: 8px clamp(18px, 2.7cqw, 46px) 9px;
   font-size: 12px;
   color: #334b5e;
 }
 .gradient,
 .legendCap {
-  max-width: 510px;
+  max-width: 550px;
   width: 92%;
   margin: auto;
   display: flex;
   font-weight: 690;
 }
-.gradient > div {
-  flex: 1;
+.gradient {
+  gap: 2px;
+}
+.gradient button {
   position: relative;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0;
+  padding-top: 4px;
+  height: 62px;
+  font-size: 1em;
+  color: var(--ink);
+  overflow: visible;
 }
-.gradient i {
+.gradient button:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+.gradient button:is(:hover, :focus-visible):enabled {
+  background: #dce8f1;
+  color: var(--blue);
+}
+.gradient b {
+  padding-bottom: 3px;
+  font-weight: 800;
+}
+.gradient i,
+.gradient em {
   display: block;
-  height: 11px;
+  background: var(--key);
+  width: 100%;
 }
-.gradient > div:first-child i {
-  border-radius: 3px 0 0 3px;
+.gradient em {
+  height: 8px;
+  border-top: 1px solid #fff9;
 }
-.gradient > div:last-child i {
-  border-radius: 0 3px 3px 0;
-}
-.gradient span {
+.gradient [data-cut]::after {
+  content: attr(data-cut);
   position: absolute;
   left: 100%;
-  top: 14px;
+  top: calc(100% + 4px);
   transform: translateX(-50%);
   white-space: nowrap;
+  font-weight: 590;
 }
 .legendCap {
-  justify-content: space-between;
-  margin-top: 26px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
   font-size: 12px;
+}
+.legendCap strong {
+  color: var(--ink);
+}
+.legendCap span:last-child {
+  text-align: right;
+}
+.limits {
+  text-align: center;
+  margin-top: 18px;
+  line-height: 1.2;
 }
 .mapFoot {
   border-top: 1px solid #d5e0e8;
-  margin-top: 17px;
-  padding-top: 12px;
+  margin-top: 9px;
   gap: 5px;
   flex-wrap: wrap;
   justify-content: space-between;
-  font-size: 11.5px;
+  min-height: 36px;
+  font-size: 12px;
   color: #4d6277;
 }
 .mapFoot i {
@@ -625,6 +663,60 @@ input::placeholder {
   width: 9px;
   height: 9px;
   background: #bbc5cc;
+}
+.noData {
+  min-height: 36px;
+  font-weight: 625;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.benchmark {
+  font-size: 12.5px;
+  border-top: 1px solid var(--rule);
+  padding-top: 11px;
+  margin-bottom: 16px;
+  grid-column: 1 / -1;
+}
+#profile .benchmark h2 {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.benchmark > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.benchmark span,
+.benchmark strong {
+  font-weight: 770;
+}
+.benchmark .jump {
+  min-height: 26px;
+  font-weight: 610;
+  text-decoration: underline;
+  text-decoration-color: #b1c6df;
+  text-underline-offset: 3px;
+}
+.benchmark strong {
+  white-space: nowrap;
+}
+.restriction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  color: var(--ink);
+  margin: 10px 0;
+  background: var(--sky);
+  padding: 4px 12px;
+  font-size: 14px;
+  border-left: 3px solid var(--blue);
 }
 #profile {
   min-width: 0;
@@ -747,7 +839,7 @@ input::placeholder {
   font-size: 13px;
   color: var(--muted);
 }
-.row h3,
+.row h2,
 .row b {
   color: var(--ink);
 }
@@ -1222,8 +1314,13 @@ tbody tr:hover {
     font-size: 11px;
   }
   .mapFoot {
-    margin-top: 11px;
-    padding-top: 9px;
+    margin-top: 9px;
+    padding-top: 2px;
+  }
+  .benchmark {
+    margin-top: 10px;
+    margin-bottom: 0;
+    grid-row: 6;
   }
   #profile {
     border-left: 0;
@@ -1274,6 +1371,9 @@ tbody tr:hover {
   }
   .chartBox#localChart {
     margin: 13px auto 16px;
+  }
+  .benchmark {
+    margin: 0 0 16px;
   }
   .age {
     margin-bottom: 17px;
@@ -1447,11 +1547,43 @@ tbody tr:hover {
   .metric > span {
     font-size: 10.5px;
   }
+  .legendCap,
+  .gradient {
+    font-size: 11px;
+  }
   .mapFoot > span:first-child {
     max-width: 60%;
   }
   .pages {
     gap: 8px;
+  }
+}
+@container (max-width:355px) {
+  .metric .picker {
+    max-width: 100%;
+  }
+  .metric {
+    display: block;
+  }
+  .metric .picker {
+    width: 100%;
+  }
+  .metric select {
+    field-sizing: fixed;
+    padding-left: 5px;
+  }
+  .metric > span {
+    font-size: 12px;
+  }
+  .legendCap {
+    gap: 4px;
+    font-size: 10.5px;
+  }
+  .gradient {
+    font-size: 10.5px;
+  }
+  .mapFoot {
+    font-size: 11px;
   }
 }
 @media print {
@@ -1471,7 +1603,7 @@ tbody tr:hover {
   .zoom,
   .profileLinks,
   #toast,
-  .mapFoot,
+  .mapFoot > span:first-child,
   .resultTop > div,
   .examples,
   .pages,
@@ -1483,11 +1615,38 @@ tbody tr:hover {
   dialog {
     display: none !important;
   }
+  .mapFoot {
+    border: 0;
+    justify-content: center;
+    margin: 0;
+    min-height: 0;
+  }
+  .noData {
+    color: var(--muted);
+    min-height: 0;
+    text-decoration: none;
+  }
+  .restriction button {
+    display: none;
+  }
+  .benchmark {
+    margin: 8px 0 0;
+    grid-area: 5 / 2 / 6 / 3;
+    padding-top: 5px;
+  }
+  .benchmark .jump {
+    text-decoration: none;
+    min-height: 0;
+  }
+  .mapTip,
+  .chartBox output {
+    display: none !important;
+  }
   #printNote {
     display: block !important;
     color: #455568;
     font-size: 8pt;
-    margin: 14px 0 9px;
+    margin: 8px 0 6px;
     line-height: 1.55;
     break-inside: avoid;
   }
@@ -1503,8 +1662,8 @@ tbody tr:hover {
     flex-direction: column;
   }
   #mapWindow {
-    min-height: 335px;
-    max-height: 335px;
+    min-height: 318px;
+    max-height: 318px;
   }
   #mapHeading {
     padding: 10px 12px 0;
@@ -1524,11 +1683,12 @@ tbody tr:hover {
     gap: 0 20px;
     break-inside: avoid;
     border: 0;
-    padding: 18px 0;
+    padding: 10px 0;
   }
   .age {
-    grid-area: 1/2/6/3;
+    grid-area: 1/2/5/3;
     border-top: 0;
+    margin-bottom: 0;
   }
   #localChart {
     grid-area: 5/1;
@@ -1537,9 +1697,12 @@ tbody tr:hover {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin-bottom: 8px;
   }
+  #compareChart .trend {
+    max-height: 214px;
+  }
   #comparison,
   #directory {
-    padding: 15px 0;
+    padding: 12px 0;
   }
   #comparison h1,
   #directory h1 {

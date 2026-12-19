@@ -256,12 +256,21 @@ export class MapView {
       e.preventDefault();
     });
   }
+  print(active) {
+    // Use the physical content width of the A4 template even when printing from a phone.
+    if (active && !this.paper) this.paper = [this.x, this.y];
+    if (!active && this.paper) {
+      [this.x, this.y] = this.paper;
+      this.paper = null;
+    }
+    this.draw();
+  }
   draw() {
     const { c, ctx: g, opts: o } = this;
     if (!o || !c.clientWidth || !c.clientHeight) return;
-    const w = (this.w = c.clientWidth),
-      h = (this.h = c.clientHeight);
-    const ratio = Math.max(1, Math.min(3, devicePixelRatio || 1));
+    const w = (this.w = this.paper ? Math.round((184 * 96) / 25.4) : c.clientWidth),
+      h = (this.h = this.paper ? 318 : c.clientHeight);
+    const ratio = this.paper ? 3 : Math.max(1, Math.min(3, devicePixelRatio || 1));
     if (c.width !== Math.round(w * ratio) || c.height !== Math.round(h * ratio)) {
       c.width = Math.round(w * ratio);
       c.height = Math.round(h * ratio);
@@ -299,7 +308,7 @@ export class MapView {
     stroke(this.districts, 'rgba(34,63,74,.44)', 0.54);
     stroke(this.regions, 'rgba(255,255,255,.8)', 2.0);
     stroke(this.regions, 'rgba(25,60,74,.95)', 0.9);
-    if (this.hover) {
+    if (this.hover && !this.paper) {
       const shape = this.geo.get(this.hover);
       stroke(shape.path, 'white', 4);
       stroke(shape.path, '#162a46', 1.8);
@@ -320,7 +329,7 @@ export class MapView {
     }
     const blocked = this.root.querySelector('.zoom').getBoundingClientRect(),
       origin = c.getBoundingClientRect();
-    const occupied = [
+    const occupied = this.paper ? [] : [
       [
         blocked.x - origin.x - 3,
         blocked.y - origin.y - 3,

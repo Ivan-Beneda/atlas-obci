@@ -128,9 +128,11 @@ export function mapBucket(metric, value) {
 export function listRows(index, opts) {
   const { area = 'SK0', query = '', from, to, sort = 'count', direction = -1 } = opts;
   const terms = folds(query).split(' ');
+  const { metric, bin } = opts;
   const entries = index.locals
     .filter((a) => belongs(a.id, area) && terms.every((w) => a.query.includes(w)))
-    .map((a) => ({ a, v: facts(a, from, to) }));
+    .map((a) => ({ a, v: facts(a, from, to) }))
+    .filter(({ v }) => bin == null || mapBucket(metric, v[metric]) === bin);
   entries.sort((left, right) => {
     if (sort === 'name') return compareNames(left.a, right.a) * direction;
     const x = left.v[sort],
@@ -146,6 +148,8 @@ export function readOptions(index, query) {
   const params = new URLSearchParams(query);
   const id = index.byId.has(params.get('id')) ? params.get('id') : fallback;
   const m = params.get('metric');
+  const metric = Object.hasOwn(metrics, m) ? m : 'change';
+  const bin = params.get('bin');
   const start = Number(params.get('from')),
     end = Number(params.get('to'));
   const [from, to] = validPeriod(index.years, start, end) ? [start, end] : [2015, 2025];
@@ -156,7 +160,10 @@ export function readOptions(index, query) {
   const v = params.get('view');
   return {
     id,
-    metric: Object.hasOwn(metrics, m) ? m : 'change',
+    metric,
+    bin: v === 'list' && Object.hasOwn(metrics, m) && /^(?:-1|[0-6])$/.test(bin)
+      ? Number(bin)
+      : null,
     from,
     to,
     compare,
